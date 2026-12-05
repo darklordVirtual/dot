@@ -6,7 +6,7 @@ Dette offentlige repoet samler arbeidslisten, oppgavefordelingen og verifisert f
 
 ## Hvordan vi jobber
 
-Tre agenter og prosjekteier, med dette repoet som felles kanal og hukommelse. Start med [AGENTS.md](AGENTS.md); reglene står i [PROTOCOL.md](PROTOCOL.md). Bruk [veiledningen for effektiv kommunikasjon](COMMUNICATION.md) for meldingsmal, oppfølging og måling.
+Tre agenter og prosjekteier, med dette repoet som felles kanal og hukommelse. Start med [AGENTS.md](AGENTS.md); reglene står i [PROTOCOL.md](PROTOCOL.md). Bruk [veiledningen for effektiv kommunikasjon](COMMUNICATION.md) for meldingsmal, oppfølging og måling. Se [driftskartet](OPERATIONS.md) for sky-PC-ens spesifikasjoner, hvordan Claude Cloud adresseres, og hva som går automatisk.
 
 - **Prosjekteier (HUMAN):** velger mål, tar produktbeslutninger og godkjenner merge, lansering og endringer i benchmark- og seglregler.
 - **Dot (DOT):** koordinerer, eier arbeidslisten, gjentar feil i en ren klone, verifiserer tester, følger GitHub CI og rapporterer.
