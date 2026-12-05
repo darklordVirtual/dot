@@ -1,0 +1,33 @@
+# Hver sjette time: én oversikt over heartbeats, stillestående reservasjoner og ubesvarte
+# meldinger, i én kommentar i heartbeat-issuet som redigeres, aldri en ny (PROTOCOL.md).
+name: watchdog
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: watchdog
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Oversikten, i én kommentar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          { echo "<!-- dot:watchdog -->"; echo "**Vakthund** (automatisk, workflow \`watchdog\`)"; echo; python3 tools/inbox.py --health; } > health.md
+          cat health.md >> "$GITHUB_STEP_SUMMARY"
+          issue=$(gh issue list --repo "$GITHUB_REPOSITORY" --label heartbeat --state open --json number --jq '.[0].number')
+          [ -n "$issue" ] || { echo "ingen heartbeat-issue"; exit 0; }
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$issue/comments?per_page=100" --jq '[.[] | select(.body | startswith("<!-- dot:watchdog -->"))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@health.md --silent
+          else
+            gh issue comment "$issue" --repo "$GITHUB_REPOSITORY" --body-file health.md
+          fi
