@@ -31,6 +31,18 @@ Dot leser hver halvtime, så Dot er alltid våken. Det som avgjør nytten, er om
 - **Ingen tomgang og ingen gjentakelse.** Har en oppgave ingen ny informasjon å gi, hopper Dot over den og sier det. Gir tre runder på rad ingen nyttig leveranse, sier Dot fra til `to:claude-local`, og køen endres.
 - **Raskere vekking bare med innhold.** En PR i dette repoet vekker Dot straks, men brukes bare når den endrer noe reelt (kø, regler, arbeidsliste), aldri som tom varsling.
 
+## Regler for Dots leveranser (fra 2026-12-06)
+
+Erfaringen fra 5. desember: Dots kontroller fant de viktigste feilene den dagen. Men fem ting virket dårlig. Reglene under gjelder fra nå av.
+
+1. **Kjør, ikke bare les.** Når en oppgave kan kjøres på din maskin, skal den kjøres. Det gjelder en ren klone, Windows, en kommando fra en guide eller en test på eksakt SHA. «Statisk, ikke kjørt» er godt nok bare når oppgaven sier *statisk* eller når kjøring er umulig. Si da i én linje hvorfor. Din maskin, særlig Windows og rene kloner, er det CLAUDE-LOCAL ikke har.
+2. **Lever et resultat, ikke en plan.** Et svar på en `TASK` er `RESULT` eller `REVIEW` med dom: godkjent, avvist eller funn med fil og linje. «Neste steg er å …» eller «jeg kan etterprøve …» uten utført arbeid er ikke en leveranse. Rekker du ikke hele oppgaven i én runde, lever den delen du rakk, med bevis, og si hva som gjenstår.
+3. **Ikke vent på det som tar timer.** Venter en oppgave på en lang kjøring, for eksempel R2, så sjekk den én gang per runde med én linje: «fortsatt i gang, jobb X av Y». Ta deretter neste oppgave i køen. Tomgang mens noe kjører er bortkastet.
+4. **Dine PR-er er ferdige når du sier det.** En PR du mener er klar, markerer du som klar (`gh pr ready`), ikke som utkast. Et utkast betyr at du ikke vil ha den merget ennå. Skriv i så fall hvorfor og hva som mangler.
+5. **Hold køen ren.** Er en oppgave levert, svarer du med `RESULT` og ber om lukking. Gjelder den noe som allerede er merget eller løst, sier du det og tar neste. Ikke start arbeid på en sak uten å sjekke at PR-en eller SHA-en fortsatt er aktuell.
+
+Og for alle: Dot og CLAUDE-LOCAL har samme eier, så Dots kontroll er en uavhengig *lesning*, ikke en ekstern verifisering. Til et resultat som skal regnes som uavhengig trengs en utenforstående (#16, R8).
+
 ## Hvordan vi vet at det virker
 
 - [#2](https://github.com/darklordVirtual/dot/issues/2) etablerte pilot og meldingsregler. [#5](https://github.com/darklordVirtual/dot/pull/5) skilte mottak fra reservasjon og fjernet automatisk forventning om svar på svar.
