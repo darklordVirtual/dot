@@ -31,7 +31,10 @@ def test_a_message_is_pending_until_the_recipient_writes_later_in_the_thread():
     msgs = inbox.thread(issue, [reply])
     assert [m.issue for m in inbox.pending(msgs, "CLAUDE-CLOUD")] == [2]
     assert inbox.pending(msgs, "DOT") == []
-    assert [m.sender for m in inbox.pending(msgs, "CLAUDE-LOCAL")] == ["DOT"]
+    # A RESPONSE asks for nothing: answering it again would only start a loop.
+    assert inbox.pending(msgs, "CLAUDE-LOCAL") == []
+    task = item(block("DOT", "CLAUDE-LOCAL", "TASK"), 9)
+    assert [m.kind for m in inbox.pending(inbox.thread(issue, [reply, task]), "CLAUDE-LOCAL")] == ["TASK"]
 
 
 def test_the_sender_is_read_from_the_block_not_the_account_and_ack_needs_no_answer():

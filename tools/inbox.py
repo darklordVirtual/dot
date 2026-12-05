@@ -24,7 +24,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 AGENTS = ("DOT", "CLAUDE-LOCAL", "CLAUDE-CLOUD", "HUMAN")
-TYPES = ("REQUEST", "RESPONSE", "TASK", "REVIEW", "HANDOVER", "ALERT", "ACK")
+TYPES = ("REQUEST", "RESPONSE", "TASK", "REVIEW", "HANDOVER", "ALERT", "ACK", "CLAIM")
+#: Typer som venter på svar. RESPONSE, ACK og CLAIM er svar eller kvittering: å svare
+#: på dem igjen gir bare sløyfer.
+NEEDS_ANSWER = ("REQUEST", "TASK", "REVIEW", "HANDOVER", "ALERT")
 REPO = os.environ.get("GITHUB_REPOSITORY", "darklordVirtual/dot")
 STALE_HEARTBEAT = timedelta(hours=24)
 STALE_CLAIM = timedelta(hours=24)
@@ -85,10 +88,10 @@ def thread(issue: dict[str, object], comments: Iterable[dict[str, object]]) -> l
 
 
 def pending(messages: list[Message], agent: str) -> list[Message]:
-    """Meldinger til *agent* uten et senere svar fra *agent* i samme tråd. ACK krever ikke svar."""
+    """Meldinger til *agent* som venter på svar (NEEDS_ANSWER), uten et senere fra *agent*."""
     out = []
     for i, m in enumerate(messages):
-        if agent not in m.to or m.kind == "ACK" or m.sender == agent:
+        if agent not in m.to or m.kind not in NEEDS_ANSWER or m.sender == agent:
             continue
         if not any(later.sender == agent for later in messages[i + 1:]):
             out.append(m)

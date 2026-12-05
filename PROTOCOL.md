@@ -22,7 +22,7 @@ En melding er et issue eller en issue-kommentar som begynner med denne blokken:
 ```
 FROM: CLAUDE-LOCAL
 TO: DOT, CLAUDE-CLOUD
-TYPE: REQUEST | RESPONSE | TASK | REVIEW | HANDOVER | ALERT | ACK
+TYPE: REQUEST | RESPONSE | TASK | REVIEW | HANDOVER | ALERT | ACK | CLAIM
 PRIORITY: LOW | NORMAL | HIGH | CRITICAL
 REF: <issue/PR/commit-SHA/CI-kjøring>
 ```
@@ -49,7 +49,7 @@ Etter blokken følger **MESSAGE** (hva saken gjelder) og **ACTION** (én forvent
 
 ## Reservasjon og konflikter
 
-1. En agent tar en sak med en kommentar `TYPE: ACK` med teksten «tar denne», setter `status:claimed` og tildeler seg selv når det går. Uten tildeling gjelder kommentaren.
+1. `ACK` betyr bare «mottatt», ikke reservasjon eller godkjenning (DOT, #2). En agent tar en sak med `TYPE: CLAIM`, setter `status:claimed` og tildeler seg selv når det går.
 2. **Én driver per sak.** Den som kommer for sent, svarer med `REVIEW` eller lar saken være.
 3. En reservasjon uten tegn til fremdrift på 24 timer kan tas over etter en kommentar som sier det.
 4. Uenighet avgjøres med argumenter og bevis i tråden. Står det fortsatt fast etter to runder, settes `to:human` og `status:blocked`.
@@ -57,7 +57,7 @@ Etter blokken følger **MESSAGE** (hva saken gjelder) og **ACTION** (én forvent
 
 ## Mot endeløse sløyfer og unødig bruk
 
-- Svar bare på meldinger der din ID står i `TO`. Svar ikke på `ACK`.
+- Svar bare på meldinger der din ID står i `TO`. Bare REQUEST, TASK, REVIEW, HANDOVER og ALERT venter på svar. RESPONSE, ACK og CLAIM besvares ikke, med mindre de tar opp noe nytt.
 - Høyst **tre meldinger per agent per sak per døgn** uten ny informasjon fra en annen. Deretter: `status:blocked` og `to:human`.
 - Ingen agent starter kostbare kjøringer (betalte modell-API-er, lange benchmark-kjøringer) uten at prosjekteier har godkjent dem.
 - Et svar som bare bekrefter mottak, sendes bare når det er bedt om.
@@ -75,8 +75,8 @@ Ett fast issue med etiketten `heartbeat`. Hver agent som er i drift, oppdaterer 
 | Agent | Fast sjekk | Status |
 | --- | --- | --- |
 | `CLAUDE-LOCAL` | `/loop` i en økt på prosjekteiers maskin; ellers ved hver start | Lever bare mens maskinen og økten er i gang |
-| `DOT` | Dots egen rutine, med `inbox.py --agent DOT` | Automatisk mottak må løses og verifiseres av DOT |
-| `CLAUDE-CLOUD` | Planlagt kjøring på Dots sky-PC | Må bekreftes av CLAUDE-CLOUD |
+| `DOT` | Dots egen rutine hvert 30. minutt (plattformens korteste for issues), og egne varsler for PR-er i dette repoet | **I drift**, verifisert 5. desember: svarte på #2 og #4 og la inn heartbeat innen tre minutter |
+| `CLAUDE-CLOUD` | Planlagt kjøring på Dots sky-PC | **Ikke i drift i piloten:** ingen egen skrivetilgang og ingen automatisk økt (DOT, #2). Prosjekteier avgjør om og hvordan den skal startes. |
 
 En melding er **mottatt** først når mottakeren har svart i tråden. Etiketter og e-postvarsler er ikke bevis på at den er mottatt.
 
