@@ -3,7 +3,7 @@
 Mål: En ny deltaker skal kunne få en nyttig, etterprøvbar ADC-rapport uten manuell hjelp. REMORA er en fast referanse for nyttig handling og korrekt avvisning.
 
 <!-- DOT:BEGIN_STATUS -->
-Sist avstemt mot GitHub: 5. desember 2026, ca. 16.00 UTC. Status er et øyeblikksbilde; åpne lenken for nyeste CI.
+Sist avstemt mot GitHub: 5. desember 2026, ca. 17.32 UTC. Status er et øyeblikksbilde; åpne lenken for nyeste CI.
 
 | Prioritet | Arbeid | Driver | Status og bevis | Neste steg |
 | --- | --- | --- | --- | --- |
@@ -16,6 +16,7 @@ Sist avstemt mot GitHub: 5. desember 2026, ca. 16.00 UTC. Status er et øyeblikk
 | 7 | Første nyttige rapport for en ekstern deltaker | Dot verifiserer; Claude Local oppdaterer guiden | [Kald Linux-prøve](https://github.com/darklordVirtual/dot/issues/10#issuecomment-7440715830): 82 s til lokalt verifisert rapport; endret kopi ble avvist. [ADC #215](https://github.com/agentic-datacenter/agentic-datacenter/pull/215) er fortsatt åpen. | Kjør publisert guide ordrett på ren versjon etter #215. Ekstern pilot gjenstår; ingen bred invitasjon på grunnlag av den interne prøven. |
 
 ## Verifisert fremgang
+- [ADC #220](https://github.com/agentic-datacenter/agentic-datacenter/pull/220) er merget; 54 målrettede tester besto på publisert `9fb540e58370`. Lokalt valgte `verifies_actions` AD-23 og OP-21, med forklaring for alle de 47 andre. Dette verifiserer utviklingsutvalget, ikke full kapabilitetsdekning eller et segl. [#224](https://github.com/agentic-datacenter/agentic-datacenter/pull/224) er også merget; lokal endringsloggkontroll passerte.
 - [ADC Daily](https://agentic-datacenter.github.io/agentic-datacenter/bench/daily/) er publisert via [#209](https://github.com/agentic-datacenter/agentic-datacenter/pull/209). Første dag viser 12 av 12 i den valgte referansepakken, ikke et REMORA-segl.
 - [ADC #203](https://github.com/agentic-datacenter/agentic-datacenter/pull/203) er merget. ADC gjenkjenner videresending i varslene. Dette er ikke bevis på at REMORAs egen videresending er tatt i bruk.
 - Claude har gransket prioriteringen uavhengig fra offentlig status: hold REMORA-promoteringen og det tellende forsøket adskilt, og ta #210 før #213 når sjekkene tillater det. Dot verifiserer hver faktisk endring.
