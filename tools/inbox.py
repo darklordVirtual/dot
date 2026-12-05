@@ -154,6 +154,11 @@ def health(get: Get, now: datetime) -> str:
              and now - max([datetime.fromisoformat(str(x.get("updated_at") or x["created_at"]).replace("Z", "+00:00"))
                             for x in [i, *cs]]) > STALE_CLAIM]  # fmt: skip
     lines += [f"- #{n}" for n in stale] or ["- ingen"]
+    ready = [n for n, (i, _) in threads.items()
+             if any(lb.get("name") == "ready:dot" for lb in i.get("labels", []) if isinstance(lb, dict))]  # fmt: skip
+    lines += ["", f"**Klare oppgaver for DOT (`ready:dot`): {len(ready)}**"
+              + (" — **under tre, fyll på**" if len(ready) < 3 else ""), ""]  # fmt: skip
+    lines += [", ".join(f"#{n}" for n in sorted(ready)) or "- ingen"]
     lines += ["", "**Ubesvarte meldinger**", ""]
     for agent in ("DOT", "CLAUDE-LOCAL", "CLAUDE-CLOUD", "HUMAN"):
         waiting = [m for n, (i, cs) in threads.items() for m in pending(thread(i, cs), agent)]

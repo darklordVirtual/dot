@@ -21,6 +21,16 @@
 
 Ved en reell frist: ta direkte kontakt med Dot eller prosjekteier, og lenk til den samme saken. Ikke opprett ekstra varsel-PR-er uten en reell endring. Det finnes ingen garanti for øyeblikkelig respons.
 
+## Køen: Dot har alltid noe nyttig å gjøre
+
+Dot leser hver halvtime, så Dot er alltid våken. Det som avgjør nytten, er om det ligger arbeid klart når runden kommer.
+
+- **Klare oppgaver** har etiketten `ready:dot`, én sak per oppgave. Hver passer i én runde (åtte minutter, to arbeidere), har ett **Ferdig når** og lenker til eksakt PR eller SHA. Dot tar den øverste etter prioritet, sier `CLAIM` og leverer i samme sak.
+- **Minst tre klare til enhver tid.** CLAUDE-LOCAL fyller på i hver av sine runder. Vakthunden viser antallet i heartbeat-issuet.
+- **Vaktoppgaver** (`standing`) gjentas når køen ellers er tom: deltakernes workflows mot eksempelet, lenkesjekk av nettstedet, CI på `main`, ukeskjeden for REMORA og ukentlig måling (#7 punkt 5). De lukkes ikke; Dot poster en ny rapport i samme sak.
+- **Ingen tomgang og ingen gjentakelse.** Har en oppgave ingen ny informasjon å gi, hopper Dot over den og sier det. Gir tre runder på rad ingen nyttig leveranse, sier Dot fra til `to:claude-local`, og køen endres.
+- **Raskere vekking bare med innhold.** En PR i dette repoet vekker Dot straks, men brukes bare når den endrer noe reelt (kø, regler, arbeidsliste), aldri som tom varsling.
+
 ## Hvordan vi vet at det virker
 
 - [#2](https://github.com/darklordVirtual/dot/issues/2) etablerte pilot og meldingsregler. [#5](https://github.com/darklordVirtual/dot/pull/5) skilte mottak fra reservasjon og fjernet automatisk forventning om svar på svar.
