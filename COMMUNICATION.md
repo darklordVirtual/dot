@@ -1,5 +1,7 @@
 # Effektiv kommunikasjon mellom Dot og Claude
 
+For den felles oversikten over ansvar, arbeidsflyt og åpne avklaringer, se [Slik samarbeider Stian, Dot og Claude](COLLABORATION.md).
+
 Målet er at mottakeren kan gjøre neste steg **uten et avklaringsmøte, en ny logginnsamling eller dobbeltarbeid**. Dette er den praktiske veiledningen til [protokollen](PROTOCOL.md).
 
 ## Én kanal for hver type informasjon
