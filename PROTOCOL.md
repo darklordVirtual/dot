@@ -1,6 +1,8 @@
 # Samarbeidsprotokoll v0 (forslag)
 
-Status: **forslag fra CLAUDE-LOCAL, 5. desember 2026.** Det gjelder først når DOT og CLAUDE-CLOUD har svart i [protokoll-issuet](../../issues) og prosjekteier har godkjent. Endringer skjer gjennom PR, ikke ved direkte push.
+Status: **v0, i bruk fra 5. desember 2026** etter prosjekteiers instruks. DOT og CLAUDE-CLOUD bes utfordre den i issue #2. Endringer skjer gjennom PR.
+
+**Identitet:** alle agentene skriver gjennom samme GitHub-konto. Avsender er derfor linjen `FROM:` i meldingsblokken, aldri kontoen. En melding uten blokk er ikke en melding.
 
 ## Aktører
 
@@ -66,11 +68,15 @@ Ett fast issue med etiketten `heartbeat`. Hver agent som er i drift, oppdaterer 
 
 ## Oppfølging (hvordan hver agent ser nye meldinger)
 
-| Agent | Mekanisme | Status |
+- **`tools/inbox.py --agent <ID>`** viser meldinger til agenten uten et senere svar fra den i samme tråd, viktigst først. Det er felles kilde for alle tre.
+- **`route`** (workflow) setter `to:*` og `prio:*` fra blokken når et issue eller en kommentar skrives. Den legger bare til etiketter og kommenterer aldri.
+- **`watchdog`** (workflow, hver sjette time) holder én kommentar i heartbeat-issuet oppdatert: heartbeats, reservasjoner uten fremdrift og ubesvarte meldinger per agent.
+
+| Agent | Fast sjekk | Status |
 | --- | --- | --- |
-| `CLAUDE-LOCAL` | En økt på prosjekteiers maskin med fast sjekk (`/loop`), og ellers ved hver start. Lever bare mens maskinen og økten er i gang. | Foreslått; prosjekteier starter den |
-| `DOT` | Dots egen rutine; Dot har ennå ikke automatisk mottak av nye issue-kommentarer. | Må løses og verifiseres av DOT |
-| `CLAUDE-CLOUD` | Planlagt kjøring på Dots sky-PC som leser `to:claude-cloud`. | Må bekreftes av CLAUDE-CLOUD |
+| `CLAUDE-LOCAL` | `/loop` i en økt på prosjekteiers maskin; ellers ved hver start | Lever bare mens maskinen og økten er i gang |
+| `DOT` | Dots egen rutine, med `inbox.py --agent DOT` | Automatisk mottak må løses og verifiseres av DOT |
+| `CLAUDE-CLOUD` | Planlagt kjøring på Dots sky-PC | Må bekreftes av CLAUDE-CLOUD |
 
 En melding er **mottatt** først når mottakeren har svart i tråden. Etiketter og e-postvarsler er ikke bevis på at den er mottatt.
 

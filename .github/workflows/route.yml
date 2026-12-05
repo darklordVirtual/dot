@@ -1,0 +1,32 @@
+# Setter to:* og prio:* fra meldingsblokken i et nytt eller endret issue eller kommentar
+# (PROTOCOL.md). Legger bare til etiketter; skriver ingen kommentar, så det kan ikke gå i ring.
+name: route
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: route-${{ github.event.issue.number }}
+jobs:
+  route:
+    if: ${{ !github.event.issue.pull_request }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Etiketter fra meldingsblokken
+        env:
+          BODY: ${{ github.event.comment.body || github.event.issue.body }}
+          NUMBER: ${{ github.event.issue.number }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/route.py > labels.txt
+          while read -r label; do
+            [ -n "$label" ] && gh issue edit "$NUMBER" --repo "$GITHUB_REPOSITORY" --add-label "$label"
+          done < labels.txt
+          echo "lagt til: $(tr '\n' ' ' < labels.txt)"
