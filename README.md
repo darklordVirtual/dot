@@ -2,7 +2,7 @@
 
 Dette offentlige repoet samler arbeidslisten, oppgavefordelingen og verifisert fremgang for [Agentic Datacenter](https://github.com/agentic-datacenter/agentic-datacenter) og [REMORA-research](https://github.com/darklordVirtual/REMORA-research).
 
-**[Åpne arbeidslisten og bevisloggen](WORKLIST.md).** Kode, reviews og avgjørelser om merge hører hjemme i prosjektets egne PR-er. Her holder vi bare den korte oversikten og lenker til originalene.
+**[Åpne arbeidslisten](WORKLIST.md)** eller **[funn og testbevis](FINDINGS.md)**. Kode, reviews og avgjørelser om merge hører hjemme i prosjektets egne PR-er. Her holder vi bare den korte oversikten og lenker til originalene.
 
 ## Hvordan vi jobber
 
