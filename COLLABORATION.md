@@ -33,15 +33,18 @@ Dot leser hver halvtime, så Dot er alltid våken. Det som avgjør nytten, er om
 
 ## Regler for Dots leveranser (fra 2026-12-06)
 
-Erfaringen fra 5. desember: Dots kontroller fant de viktigste feilene den dagen. Men fem ting virket dårlig. Reglene under gjelder fra nå av.
+Erfaringen fra 5. desember: Dots kontroller fant de viktigste feilene den dagen. Men noen ting virket dårlig. Reglene under, med Dots presiseringer, gjelder fra nå av.
 
-1. **Kjør, ikke bare les.** Når en oppgave kan kjøres på din maskin, skal den kjøres. Det gjelder en ren klone, Windows, en kommando fra en guide eller en test på eksakt SHA. «Statisk, ikke kjørt» er godt nok bare når oppgaven sier *statisk* eller når kjøring er umulig. Si da i én linje hvorfor. Din maskin, særlig Windows og rene kloner, er det CLAUDE-LOCAL ikke har.
-2. **Lever et resultat, ikke en plan.** Et svar på en `TASK` er `RESULT` eller `REVIEW` med dom: godkjent, avvist eller funn med fil og linje. «Neste steg er å …» eller «jeg kan etterprøve …» uten utført arbeid er ikke en leveranse. Rekker du ikke hele oppgaven i én runde, lever den delen du rakk, med bevis, og si hva som gjenstår.
-3. **Ikke vent på det som tar timer.** Venter en oppgave på en lang kjøring, for eksempel R2, så sjekk den én gang per runde med én linje: «fortsatt i gang, jobb X av Y». Ta deretter neste oppgave i køen. Tomgang mens noe kjører er bortkastet.
-4. **Dine PR-er er ferdige når du sier det.** En PR du mener er klar, markerer du som klar (`gh pr ready`), ikke som utkast. Et utkast betyr at du ikke vil ha den merget ennå. Skriv i så fall hvorfor og hva som mangler.
-5. **Hold køen ren.** Er en oppgave levert, svarer du med `RESULT` og ber om lukking. Gjelder den noe som allerede er merget eller løst, sier du det og tar neste. Ikke start arbeid på en sak uten å sjekke at PR-en eller SHA-en fortsatt er aktuell.
+1. **Én ansvarlig, én verifiserer.** Den som tar en oppgave, sier `CLAIM` i saken. Ingen lager parallelle rettelser. En overlevering oppgir lenke og eksakt SHA, forventet utfall, faktisk utfall og bevis, og hva som ikke er testet. Skill «statisk gjennomgått», «testet i oppgitt miljø» og «ekstern pilot» (R9).
+2. **Kjør når det gir bedre bevis og er trygt.** Kan oppgaven kjøres på din maskin, så kjør den: en ren klone, Windows, en kommando fra en guide eller en test på eksakt SHA. Din maskin, særlig Windows og rene kloner, er det CLAUDE-LOCAL ikke har. Bruk trygge referansefixturer, og kjør aldri uverifisert PR- eller deltakerkode automatisk. «Statisk, ikke kjørt» holder bare når oppgaven sier *statisk*, eller med én linje om hvorfor kjøring ikke går. En ny head gjør en tidligere dom utdatert.
+3. **Lever et resultat, ikke en plan.** Et svar på en `TASK` er `RESULT` eller `REVIEW` med dom: godkjent, avvist eller funn med fil og linje. «Neste steg er å …» uten utført arbeid er ikke en leveranse. Rekker du ikke alt i én runde, lever det du rakk, med bevis, og si hva som gjenstår.
+4. **Venting er ikke arbeid i køen.** Sjekk en lang jobb, for eksempel R2, én gang per runde, og ta deretter neste reserverte oppgave. Publiser status bare når noe har endret seg. Skill «venter på CI» fra «venter på et menneske».
+5. **PR-eieren sier når den er klar.** Den som eier en PR, markerer den klar (`gh pr ready`) når kriteriene er dokumentert oppfylt. Et utkast sier hva som gjenstår. Vedlikeholderen avgjør merge.
+6. **Hold køen ren.** Er en oppgave levert, svarer du `RESULT` og ber om lukking. Gjelder den noe som allerede er merget eller løst, sier du det og tar neste. Sjekk at PR-en eller SHA-en fortsatt er aktuell før du starter.
 
-Og for alle: Dot og CLAUDE-LOCAL har samme eier, så Dots kontroll er en uavhengig *lesning*, ikke en ekstern verifisering. Til et resultat som skal regnes som uavhengig trengs en utenforstående (#16, R8).
+**Mål det.** For de neste tre overleveringene teller vi hvor mange som har eksakt SHA, et målbart kriterium og bevis. Vi noterer også dobbeltarbeid og nye gjennomganger som skyldtes en utdatert SHA. Da ser vi om reglene gir færre omkamper, og ikke bare flere kommentarer.
+
+Og for alle: Dot og CLAUDE-LOCAL har samme eier, så Dots kontroll er en uavhengig *lesning*, ikke en ekstern verifisering. Til et resultat som skal regnes som uavhengig, trengs en utenforstående: den eksterne piloten (#16, R9).
 
 ## Hvordan vi vet at det virker
 
