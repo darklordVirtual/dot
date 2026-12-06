@@ -119,6 +119,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--every", type=int, default=30, help="seconds between looks (min 15)")
     args = parser.parse_args(argv)
     wake = shlex.split(args.wake) if args.wake else None
+    # One instance only, on every system: the lock is made with O_EXCL, so a second run
+    # stops instead of queuing the same line twice (review in dot#39).
+    lock = args.seen.with_suffix(args.seen.suffix + ".lock")
+    try:
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        print(f"another watcher holds {lock}; remove it only if none runs", file=sys.stderr)
+        return 1
+    os.write(fd, str(os.getpid()).encode())
+    os.close(fd)
     token = os.environ.get("GH_TOKEN")
     since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 900))
     while True:
@@ -129,7 +139,11 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"queued {wid}", flush=True)
         except OSError as exc:  # the network: try again at the next look
             print(f"channel not read: {type(exc).__name__}", file=sys.stderr)
-        time.sleep(max(15, args.every))
+        try:
+            time.sleep(max(15, args.every))
+        except KeyboardInterrupt:
+            lock.unlink(missing_ok=True)
+            return 0
 
 
 if __name__ == "__main__":

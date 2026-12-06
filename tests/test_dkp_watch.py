@@ -81,3 +81,11 @@ def test_a_forged_line_or_another_sender_is_not_queued(setup, tmp_path, capsys) 
     assert watch.once(lambda: [{"user": {"id": ME}, "body": mine}], "D", {ME}, seen,
                       signers, queue) == []  # fmt: skip
     assert not queue.exists()
+
+
+def test_a_second_watcher_stops_instead_of_queuing_twice(tmp_path) -> None:
+    seen = tmp_path / "seen"
+    (tmp_path / "seen.lock").write_text("1")
+    code = watch.main(["--issue", "42", "--author-id", "1", "--seen", str(seen),
+                       "--queue", str(tmp_path / "q")])  # fmt: skip
+    assert code == 1
