@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wake a working agent the moment a signed DKP message for it arrives (DKP v1.1).
+"""Queue, and optionally wake on, each signed DKP message from the channel (DKP v1.1).
 
 It reads one GitHub issue, the DKP channel, over HTTPS, every --every seconds. Each
 comment that is a signed line of a sender it accepts is checked with tools/dkp.py
@@ -11,8 +11,12 @@ command. Anything else is skipped and said why, on standard error.
 Nothing is opened to the network: it only asks GitHub. It needs read access only, and
 costs no model call while it waits.
 
-    python3 tools/dkp_watch.py --issue 42 --accept L --seen ~/.config/dkp/seen-dot.txt \\
-        --wake "<the command that starts your inbox now>"
+    python3 tools/dkp_watch.py --issue 42 --accept L --author-id <GitHub user id> \\
+        --seen ~/.config/dkp/seen-dot.txt --queue ~/.config/dkp/queue.jsonl
+
+First a reading queue (review in dot#39): each verified line is written to --queue as
+``verified``; the agent reads it, and marks ``reserved`` and ``delivered`` itself.
+--wake, a fixed command run on each, comes only once the owner has approved it.
 """
 
 from __future__ import annotations
@@ -47,32 +51,56 @@ def comments(repo: str, issue: int, since: str, token: str | None) -> list[dict[
         return list(json.load(answer))
 
 
-def lines(bodies: Iterable[str]) -> Iterable[str]:
-    """Each line of the comments that looks like a signed DKP message."""
-    for body in bodies:
-        for line in body.splitlines():
+def lines(comments_: Iterable[dict], author_ids: set[int]) -> Iterable[str]:
+    """Each line of the comments of an approved author that looks like a signed message.
+
+    The author is GitHub's numeric user id of the comment, not a name in the text
+    (review in dot#39).
+    """
+    for comment in comments_:
+        if int((comment.get("user") or {}).get("id") or 0) not in author_ids:
+            continue
+        for line in str(comment.get("body", "")).splitlines():
             line = line.strip().strip("`").strip()
             if line.startswith("ADC ") and " | sig=" in line:
                 yield line
 
 
-def once(fetch: Callable[[], list[dict[str, str]]], accept: str, seen: Path, signers: Path,
-         wake: list[str], run: Callable[..., object] = subprocess.run) -> list[str]:  # fmt: skip
-    """One look at the channel: wake once for each new verified line; return their ids."""
-    woke: list[str] = []
-    for line in lines(c.get("body", "") for c in fetch()):
+def _seen(path: Path) -> set[str]:
+    return {line.split(" ", 1)[0] for line in path.read_text().splitlines()} if path.is_file() else set()
+
+
+def once(fetch: Callable[[], list[dict]], accept: str, author_ids: set[int], seen: Path,
+         signers: Path, queue: Path, wake: list[str] | None = None,
+         run: Callable[..., object] = subprocess.run) -> list[str]:  # fmt: skip
+    """One look at the channel. Each new verified line goes into *queue* as ``verified``;
+    with *wake*, the fixed command is also run, the line on its standard input. An id is
+    marked seen only once the line is in the queue (and, with *wake*, the command exited
+    0), so a failed delivery is tried again at the next look."""
+    done: list[str] = []
+    for line in lines(fetch(), author_ids):
+        head = line.split(" ", 3)
+        if len(head) < 3 or head[2] in _seen(seen):
+            continue
         try:
-            found = dkp.verify(line, seen, signers)
+            found = dkp.verify(line, None, signers)
         except dkp.Refused as why:
-            if "seen before" not in str(why):
-                print(f"skipped: {why}", file=sys.stderr)
+            print(f"skipped: {why}", file=sys.stderr)
             continue
         if found["id"][0] not in accept:
             print(f"skipped: {found['id']} is not from an accepted sender", file=sys.stderr)
             continue
-        run(wake, input=line.encode(), check=False, timeout=600)
-        woke.append(found["id"])
-    return woke
+        with queue.open("a", encoding="utf-8") as out:
+            out.write(json.dumps({"id": found["id"], "state": "verified", "line": line}) + "\n")
+        if wake is not None:
+            result = run(wake, input=line.encode(), check=False, timeout=600)
+            if getattr(result, "returncode", 0) != 0:
+                print(f"wake failed for {found['id']}; tried again next look", file=sys.stderr)
+                continue
+        with seen.open("a", encoding="utf-8") as out:
+            out.write(f"{found['id']} {found['ref']}\n")
+        done.append(found["id"])
+    return done
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -83,18 +111,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--accept", default="L", help="sender prefixes to accept: L, D or LD")
     parser.add_argument("--seen", type=Path, required=True)
     parser.add_argument("--signers", type=Path, default=dkp.SIGNERS)
-    parser.add_argument("--wake", required=True, help="the command to run, without a shell")
+    parser.add_argument("--author-id", type=int, action="append", required=True,
+                        help="GitHub user id whose comments count (repeat for more)")
+    parser.add_argument("--queue", type=Path, required=True,
+                        help="verified lines, one JSON object each: id, state, line")
+    parser.add_argument("--wake", help="optional: a fixed command to run, without a shell")
     parser.add_argument("--every", type=int, default=30, help="seconds between looks (min 15)")
     args = parser.parse_args(argv)
-    wake = shlex.split(args.wake)
+    wake = shlex.split(args.wake) if args.wake else None
     token = os.environ.get("GH_TOKEN")
     since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 900))
     while True:
         try:
-            woke = once(lambda: comments(args.repo, args.issue, since, token), args.accept,
-                        args.seen, args.signers, wake)  # fmt: skip
-            for wid in woke:
-                print(f"woke for {wid}", flush=True)
+            got = once(lambda: comments(args.repo, args.issue, since, token), args.accept,
+                       set(args.author_id), args.seen, args.signers, args.queue, wake)  # fmt: skip
+            for wid in got:
+                print(f"queued {wid}", flush=True)
         except OSError as exc:  # the network: try again at the next look
             print(f"channel not read: {type(exc).__name__}", file=sys.stderr)
         time.sleep(max(15, args.every))
