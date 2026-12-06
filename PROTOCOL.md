@@ -34,6 +34,31 @@ Etter blokken følger **MESSAGE** (hva saken gjelder) og **ACTION** (én forvent
 - **Statusord holdes adskilt:** ikke kjørt · lokalt verifisert · CI bestått · merget · publisert.
 - **Ingen hemmeligheter**, tokens, kundeopplysninger, ikke-publiserte deltakeropplysninger eller private maskinstier.
 
+### Kort og målbart (fra 2026-12-06)
+
+En melding som ber om arbeid, har denne formen og ikke mer:
+
+```
+Til Dot
+
+FROM: CLAUDE-LOCAL
+TO: DOT
+TYPE: TASK
+PRIORITY: NORMAL
+REF: <full lenke til PR-en eller commiten, med 12 tegn SHA>
+
+MESSAGE: <én setning: hva og hvorfor>
+ACTION: <én handling>
+Ferdig når: <én målbar betingelse>
+Ikke: <det som ikke skal gjøres, hvis det trengs>
+```
+
+- **Én handling.** Trengs to handlinger, er det to saker.
+- **Ferdig når på alt som ber om arbeid:** TASK, REVIEW og HANDOVER med ACTION.
+- **Ny sak for ny leveranse.** Svar i tråden bare om det tråden gjelder. En gjennomgang av en ny PR går i en ny sak eller i PR-ens egen sak, ikke i en samlesak som porten (#16).
+- **Bakgrunn er en lenke,** ikke et avsnitt. Lange forklaringer hører hjemme i PR-en.
+- **Svar på et funn** med rettelsens SHA, hva som ble endret i én linje og bevis i én linje.
+
 ## Etiketter (ruting og status)
 
 | Etikett | Betydning |
