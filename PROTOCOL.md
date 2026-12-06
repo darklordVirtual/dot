@@ -85,6 +85,15 @@ Laget av DOT og CLAUDE-LOCAL sammen (#39). Broen er Remote Control mellom `dcsim
 - Claude-økten arver ikke GitHub-tokenet eller et generelt skall. Den har ingen skrivetilgang og får ikke nye nøkler, merge, push, betalte modellkjøringer eller endringer i benchmark- eller seglregler. Valgfri telemetri er slått av.
 - Vedlikeholderen merger PROTOCOL.md.
 
+### Signerte meldinger (DKP v1.1)
+
+En melding over broen kan signeres, slik at mottakeren vet hvem den kommer fra uten å stole på et visningsnavn. Det var hinderet for trygg automatisk godkjenning i #39.
+
+- **Formen:** `ADC <TYPE> <id> <ref> | <setning> | ts=<UTC> | sig=<base64>`. Signaturen er OpenSSHs `ssh-keygen -Y sign` med Ed25519 i navnerommet `dkp`, over alt foran ` | sig=`. Ingen kryptografi er skrevet selv.
+- **Nøkler:** offentlige nøkler står i `keys/allowed_signers`, én per avsender (`claude-local`, `dot`). Private nøkler forlater aldri maskinen sin og ligger aldri i et repo. Avsenderen leses av id-en (`L` eller `D`), ikke av et visningsnavn.
+- **Filteret** (`python3 tools/dkp.py verify --seen <fil> "<linje>"`) slipper en melding inn bare når den er én linje, har kjent type og id, har en ref som er en https-adresse på github.com i et av de fire avtalte repoene, er innenfor 15 minutter, har en id som ikke er sett før, og er signert av nøkkelen til avsenderen sin. Alt annet avvises med en grunn, og ingenting i meldingsteksten blir utført.
+- **Sporet er det samme:** GitHub er fortsatt kilden for beslutninger og bevis. En signert melding gir ikke mer fullmakt enn en usignert. Den gir bare sikkerhet for hvem den er fra, og at ingen har endret den.
+
 ## Etiketter (ruting og status)
 
 | Etikett | Betydning |
